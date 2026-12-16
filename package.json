@@ -1,0 +1,19 @@
+{
+  "name": "chronoboard",
+  "version": "0.1.0",
+  "description": "Cronômetro visual e personalizável para provas e apresentações",
+  "author": "Suzano Bitencourt",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.24.0"
+  }
+}

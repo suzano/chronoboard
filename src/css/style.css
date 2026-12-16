@@ -1,0 +1,802 @@
+/* Variáveis de tema: concentram as cores para que a troca de contraste do alerta luminoso fique em um único lugar. */
+:root {
+  --bg: #0f1419;            /* fundo padrão da página */
+  --surface: #1a2330;       /* fundo de painéis e cartões */
+  --surface-2: #121a25;     /* fundo de cartões internos, um tom mais escuro */
+  --text: #e8edf3;          /* texto principal, igual à cor do texto dos botões */
+  --muted: #9aa8b8;         /* texto secundário, dicas, rodapé e nome do bloco em execução */
+  --accent: #3b82f6;        /* cor de foco, abas ativas e destaques da seção Sobre */
+  --border: #2c3a4d;        /* bordas de campos e painéis, também usada na cor discreta da barra de rolagem */
+  --track: #0b1018;         /* fundo do trilho das barras de progresso */
+  --progress-idle: #4b5563; /* preenchimento antes de iniciar */
+  --progress-run: #16a34a;  /* preenchimento de bloco em andamento */
+  --danger: #dc2626;        /* preenchimento e destaque ao finalizar */
+  --flash: #facc15;         /* cor do sinal luminoso padrão e das legendas na tela de exibição */
+  --radius: 8px;            /* raio padrão de bordas */
+  --logo-height: clamp(90px, 14vh, 150px); /* altura dos logos: 120 a 150 px em telas comuns, reduzida em telas baixas */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* pilha de fontes do sistema */
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; /* fonte de largura fixa para a arte ASCII */
+}
+
+/* Modelo de caixa uniforme: largura e padding não ultrapassam o elemento. */
+* {
+  box-sizing: border-box;
+}
+
+/* Raiz do documento: a rolagem da página inteira acontece aqui, com barra fina e discreta. */
+html {
+  scrollbar-width: thin; /* barra fina no Firefox */
+  scrollbar-color: var(--border) transparent; /* traço na cor da borda, trilho invisível */
+}
+
+/* Barra de rolagem discreta no Chrome e no Edge: 6 px, traço na cor da borda, sem seta nem trilho visível. */
+html::-webkit-scrollbar {
+  width: 6px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent; /* o trilho não aparece */
+}
+
+html::-webkit-scrollbar-thumb {
+  background: var(--border); /* traço discreto na cor da borda do tema */
+  border-radius: 3px; /* cantos arredondados para parecer um traço */
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--muted); /* o traço clareia apenas quando o mouse está sobre ele */
+}
+
+/* Página: ocupa pelo menos a altura da janela. */
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.3s ease; /* transição suave ao acender o alerta */
+}
+
+/* Raiz da aplicação: coluna que ocupa a altura da janela, para o rodapé ficar sempre no fim da página. */
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Alerta luminoso: a página inteira fica na cor do sinal, com legendas escuras para manter a legibilidade. */
+body.alerta-luminosa {
+  background: var(--flash);
+  color: #111;
+}
+
+h1, h2, h3, h4 {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+/* Campos e botões herdam a fonte para que a interface tenha uma única família tipográfica. */
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Botão padrão. */
+button {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent); /* realce ao passar o mouse, só em botões habilitados */
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Foco visível por teclado, exigido para acessibilidade. */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input, select {
+  background: var(--track);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.5rem;
+  min-width: 0; /* permite que o campo encolha dentro de linhas flexíveis */
+}
+
+/* Cabeçalho do aplicativo: fixo no topo, com título, abas e ações de backup que quebram em telas estreitas. */
+.topbar {
+  /*position: sticky; /* permanece visível ao rolar a página, inclusive na exibição em tela cheia */
+  position: static;
+  top: 0;
+  z-index: 20; /* fica acima do conteúdo que rola por baixo dele */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  flex: 0 0 auto; /* não encolhe: o cabeçalho mantém a altura do conteúdo */
+}
+
+.topbar h1 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tabs button[aria-selected="true"] {
+  border-color: var(--accent); /* marca a aba ativa */
+}
+
+/* Ações de backup alinhadas à direita; em telas estreitas descem para a linha seguinte. */
+.io {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Botão de envio de arquivo: o input real fica invisível por cima, para o clique abrir a janela de seleção. */
+.file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Mensagem rápida de estado, com altura fixa para não deslocar a tela quando aparece. */
+.notice {
+  min-height: 1.5rem;
+  margin: 0.5rem 1rem;
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+
+/* Área principal: conteúdo com respiro adequado antes do rodapé. */
+main {
+  flex: 0 0 auto;
+  padding: clamp(0.5rem, 2vw, 1rem) clamp(0.5rem, 2vw, 1rem) 2rem; /* espaço inferior garante que o conteúdo não encoste no rodapé */
+}
+
+/* Garante que o atributo hidden esconda o elemento mesmo quando uma classe define display. */
+[hidden] {
+  display: none !important;
+}
+
+/* Espaçador do rodapé: quando a página é curta, empurra o rodapé para a base da janela; em página longa, o rodapé fica logo após o conteúdo. */
+#footer-host {
+  margin-top: auto;
+}
+
+/* Rodapé global: sem fundo e sem contorno, centralizado, no fim da página. */
+.app-footer {
+  margin: 0;
+  padding: 1.25rem 1rem 1rem; /* respiro acima e abaixo do texto */
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  background: none; /* sem cor de fundo */
+  border: 0; /* sem contorno */
+}
+
+/* Painel genérico usado pela lista de eventos, pelo formulário e pela seção Sobre. */
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0; /* permite que o painel encolha em telas estreitas */
+}
+
+/* Seção Sobre: ocupa toda a largura disponível, sem limite de largura. */
+.about {
+  max-width: 100%; /* sem limite: o painel usa toda a largura da área principal */
+  width: 100%;
+}
+
+/* Corpo da seção Sobre em duas colunas: arte ASCII à esquerda, informações à direita. */
+.about-body {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr); /* arte ocupa o necessário; informações ocupam o restante sem estourar */
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Arte ASCII: texto de largura fixa, sem quebra de linha, para preservar o desenho. */
+.ascii-art {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: clamp(0.7rem, 1.4vw, 0.95rem); /* acompanha a largura da tela para não ultrapassar a coluna */
+  line-height: 1.25;
+  color: var(--accent); /* arte na cor de destaque, como o logotipo de um terminal */
+  white-space: pre; /* preserva espaços e quebras de linha da arte */
+  overflow-x: auto; /* em telas muito estreitas, a arte ganha rolagem própria em vez de cortar */
+  max-width: 100%;
+}
+
+/* Coluna de informações da seção Sobre, no estilo do neofetch. */
+.about-info {
+  min-width: 0;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.about-header {
+  margin: 0;
+  color: var(--accent); /* título "usuário @ aplicativo" em destaque */
+  font-weight: 700;
+}
+
+.about-separator {
+  margin: 0;
+  color: var(--muted);
+  white-space: pre;
+}
+
+/* Lista de informações: rótulo à esquerda e valor à direita, em duas colunas. */
+.about-list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr); /* rótulo ocupa só o necessário, valor ocupa o resto */
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.about-list dt {
+  color: var(--accent); /* rótulos em destaque, como no neofetch */
+}
+
+.about-list dd {
+  margin: 0;
+  overflow-wrap: anywhere; /* valores longos quebram dentro da coluna, sem rolagem horizontal */
+}
+
+.event-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.event-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Campo com rótulo acima do controle. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex: 0 0 auto;
+  /*flex: 1 1 12rem; /* quebra para a linha seguinte em telas estreitas, com largura mínima confortável */
+  min-width: 0;
+}
+
+/* Campo do deslocamento do aviso, em minutos, com o rótulo de unidade acima do número. */
+.offset-field {
+  flex: 0 1 12rem;
+}
+
+/* Linha de controles que quebra quando não cabe. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Campo de cor com rótulo acima da paleta, que aparece ao lado dos campos de texto. */
+.palette-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 0 1 auto;
+}
+
+/* Campo de cor encostado à direita da linha, com o rótulo e as amostras alinhados à direita. */
+.palette-field-right {
+  margin-left: auto; /* empurra o campo para a extremidade direita da linha */
+  align-items: flex-end; /* rótulo e amostras acompanham a direita */
+  text-align: right;
+}
+
+.palette-field-right .palette {
+  justify-content: flex-end; /* amostras encostadas à direita, sem deixar espaço vazio à esquerda */
+}
+
+/* Cartão de bloco ou de aviso dentro do formulário. */
+.card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* Cartão de aviso fica um nível abaixo do bloco, com fundo mais escuro e borda tracejada. */
+.card.inner {
+  background: var(--track);
+  border-style: dashed;
+  margin-left: clamp(0.25rem, 1.5vw, 1rem); /* recuo menor em telas estreitas */
+}
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+legend {
+  padding: 0 0.3rem;
+  color: var(--muted);
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Campo de duração com três partes numéricas lado a lado. */
+.duration .row input {
+  width: 5rem;
+  flex: 0 0 auto;
+}
+
+/* Paleta de cores: amostras circulares em linha, com anel visível na cor escolhida. */
+.palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.swatch {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border-radius: 50%; /* amostra circular */
+  border: 2px solid transparent;
+}
+
+.swatch[aria-checked="true"] {
+  border-color: var(--text); /* anel indica a cor atualmente escolhida */
+  box-shadow: 0 0 0 2px var(--bg) inset; /* separa o anel da cor */
+}
+
+/* Seletor de sinal: tipo e corpo lado a lado, quebrando em telas estreitas. */
+.signal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+/* Duas colunas na mesma linha: esquerda e direita, quebrando em telas estreitas. */
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.split-left {
+  flex: 1 1 18rem; /* ocupa o espaço disponível, com largura mínima */
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.split-right {
+  flex: 0 1 auto; /* ocupa só o necessário */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end; /* conteúdo encostado à direita */
+  gap: 0.5rem;
+}
+
+/* Campo de logo: base comum; a direção do conteúdo vem da variante. */
+.logo-field {
+  flex: 1 1 14rem;
+}
+
+/* Logo do cabeçalho esquerdo: rótulo, estado e botões alinhados à esquerda. */
+.logo-field-left {
+  align-items: flex-start; /* conteúdo encostado à esquerda */
+  text-align: left; /* texto do rótulo também à esquerda */
+}
+
+.logo-field-left .logo-actions {
+  justify-content: flex-start; /* botões encostados à esquerda */
+}
+
+/* Logo do cabeçalho direito: rótulo, estado e botões alinhados à direita. */
+.logo-field-right {
+  align-items: flex-end; /* conteúdo encostado à direita */
+  text-align: right; /* texto do rótulo também à direita */
+}
+
+.logo-field-right .logo-actions {
+  justify-content: flex-end; /* botões encostados à direita */
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.errors {
+  color: var(--danger);
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.icon {
+  padding: 0.3rem 0.6rem;
+  line-height: 1;
+}
+
+/* Tela de exibição: ocupa a largura da página; a altura acompanha o conteúdo, que é ajustado pelo tamanho da janela. */
+.display {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.5rem, 1.5vh, 1rem);
+  padding: clamp(0.5rem, 1.5vh, 1rem) clamp(0.75rem, 2vw, 2rem);
+}
+
+/* Cabeçalho em três colunas de largura igual: as colunas laterais têm o mesmo tamanho, então o título fica centralizado na página. */
+.display-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* lateral, centro e lateral: as laterais são sempre iguais */
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--logo-height); /* altura do cabeçalho acompanha os logos */
+  flex: 0 0 auto;
+}
+
+/* Título centralizado na coluna do meio, com o mesmo tamanho de fonte do nome do bloco. */
+.display-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.4rem, min(4vw, 7vh), 3.4rem); /* tamanho de referência, reaproveitado pelo nome do bloco; acompanha a altura para não crescer demais */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis; /* título longo é cortado com reticências */
+  white-space: nowrap;
+}
+
+/* Área de cada logo: ocupa sua coluna lateral, com a altura definida pela variável de logos. */
+.logo {
+  height: var(--logo-height);
+  min-width: 0; /* permite que a coluna encolha sem alargar o cabeçalho */
+  display: flex;
+  align-items: center;
+}
+
+.logo img {
+  height: var(--logo-height);
+  max-width: 100%;
+  object-fit: contain; /* preserva a proporção do logo dentro da área, sem invadir o título */
+}
+
+.logo-left {
+  justify-content: flex-start; /* logo do departamento encostado à esquerda */
+}
+
+.logo-right {
+  justify-content: flex-end; /* logo da instituição encostado à direita */
+}
+
+/* Visualização de progresso: ocupa a largura total disponível. */
+.display-progress {
+  width: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+/* Organização vertical do progresso. */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1.2vh, 0.75rem);
+  width: 100%;
+}
+
+/* Nome do bloco em execução e contagem abaixo, centralizados e com a largura da barra principal. */
+.clock-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%; /* ocupa a mesma largura da barra principal, logo abaixo */
+  min-width: 0;
+}
+
+/* Nome do bloco: mesma fonte do título do evento e cinza igual ao texto do botão Iniciar. */
+.block-title {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(1.4rem, min(4vw, 7vh), 3.4rem); /* idêntico ao tamanho do título do evento */
+  font-weight: 600;
+  color: var(--muted); /* cinza do tema, usado no texto secundário */
+  overflow: hidden;
+  text-overflow: ellipsis; /* nome longo é cortado com reticências, sem quebrar a linha */
+  white-space: nowrap;
+}
+
+/* Contagem regressiva: tamanho base; o script amplia para metade da largura da tela, sem passar de um quarto da altura. */
+.clock-value {
+  font-size: clamp(2.5rem, min(9vw, 20vh), 7rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums; /* algarismos de largura igual, evitando saltos a cada segundo */
+  white-space: nowrap;
+  text-align: center; /* contagem centralizada */
+}
+
+/* Barra principal: 4 rem de altura, acompanha o bloco em execução. */
+.progress-track {
+  position: relative;
+  width: 100%;
+  height: 4rem;
+  background: var(--track);
+  border-radius: var(--radius);
+  overflow: hidden; /* o preenchimento não extrapola as bordas arredondadas */
+  border: 2px solid var(--border);
+}
+
+.progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0; /* ancorado à esquerda, cresce para a direita */
+  width: 0;
+  background: var(--progress-idle);
+  transition: width 0.25s linear; /* avanço contínuo entre as atualizações */
+}
+
+/* Cor da barra conforme o estado do progresso. */
+.progress.running .progress-fill {
+  background: var(--progress-run);
+}
+
+.progress.finished .progress-fill {
+  background: var(--danger); /* vermelho ao encerrar */
+}
+
+/* Barra fina do evento inteiro: 2 px de altura, sem borda, indicando apenas quanto falta. */
+.progress-track-thin {
+  height: 2px;          /* altura pedida pelo cliente */
+  border: 0;            /* sem borda, para não parecer uma barra comum */
+  border-radius: 1px;   /* arredondamento mínimo nas pontas */
+}
+
+/* Horários de início e término, abaixo da barra fina. */
+.progress-labels {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+/* Coluna dos blocos pendentes, uma abaixo da outra. */
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+/* Linha de um bloco: rótulo à esquerda e barra ocupando o restante. */
+.block-row {
+  display: grid;
+  grid-template-columns: minmax(6rem, 14rem) minmax(0, 1fr); /* rótulo com largura limitada, barra com o resto */
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.block-row[hidden] {
+  display: none !important; /* a linha some quando o bloco é iniciado */
+}
+
+.block-name {
+  font-size: 1.05rem;
+  overflow: hidden;
+  text-overflow: ellipsis; /* rótulos longos são cortados com reticências */
+  white-space: nowrap;
+}
+
+/* Trilho da barra do bloco, com as marcas de aviso sobrepostas. */
+.block-track {
+  position: relative;
+  height: 1.6rem;
+  background: var(--track);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+/* Preenchimento do bloco com a cor do tema, já que a cor por bloco foi removida. */
+.block-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  background: var(--progress-run);
+  transition: width 0.25s linear;
+}
+
+/* Marca vertical de aviso sobre a barra; a cor vem do aviso, definida inline. */
+.progress-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  transform: translateX(-50%); /* centraliza a marca sobre o instante do aviso */
+  opacity: 0.95;
+}
+
+/* Marca já atingida fica apagada, indicando o que já passou. */
+.progress-mark.passed {
+  opacity: 0.3;
+}
+
+/* Botões de controle logo abaixo da barra, centralizados. */
+.display-controls {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  flex: 0 0 auto;
+}
+
+.display-controls button {
+  min-width: 9rem;
+  font-size: 1.1rem;
+  padding: 0.7rem 1.2rem;
+}
+
+/* Área de mensagens dos marcos, com altura fixa para não deslocar o restante. A cor da letra vem inline pelo script. */
+.display-message {
+  min-height: 3rem;
+  font-size: clamp(1.2rem, min(4vw, 6vh), 2.5rem);
+  text-align: center;
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+/* No alerta luminoso, legendas, o nome do bloco e o rodapé ganham contraste sobre o fundo amarelo. */
+body.alerta-luminosa .progress-labels,
+body.alerta-luminosa .clock-row .block-title,
+body.alerta-luminosa .app-footer {
+  color: #111;
+}
+
+/* Telas médias e pequenas: os blocos pendentes e o cabeçalho se ajustam à largura disponível. */
+@media (max-width: 900px) {
+  .block-row {
+    grid-template-columns: minmax(4rem, 8rem) minmax(0, 1fr); /* rótulo mais estreito para dar espaço à barra */
+  }
+
+  .display-controls button {
+    min-width: 7rem;
+  }
+}
+
+/* Telas estreitas, como celulares: o título fica acima dos logos, os blocos empilham e os controles ocupam a largura. */
+@media (max-width: 720px) {
+  .topbar {
+    padding: 0.6rem 0.75rem;
+  }
+
+  .io {
+    margin-left: 0;
+    width: 100%; /* ações de backup ocupam a linha inteira */
+  }
+
+  .display-header {
+    grid-template-columns: 1fr 1fr; /* dois logos lado a lado, sem coluna central */
+    row-gap: 0.5rem;
+  }
+
+  .display-title {
+    grid-column: 1 / -1; /* título ocupa a largura toda, acima dos logos */
+    order: -1;
+    white-space: normal; /* em telas estreitas o título pode quebrar em mais de uma linha */
+    font-size: clamp(1.2rem, 6vw, 2rem);
+  }
+
+  .block-row {
+    grid-template-columns: 1fr; /* rótulo acima da barra */
+    gap: 0.25rem;
+  }
+
+  .block-name {
+    white-space: normal;
+  }
+
+  .display-controls {
+    flex-direction: column; /* botões empilhados, cada um com largura confortável */
+    align-items: stretch;
+  }
+
+  .display-controls button {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .about-body {
+    grid-template-columns: minmax(0, 1fr); /* arte e informações empilhadas */
+    gap: 1rem;
+  }
+
+  .card.inner {
+    margin-left: 0.25rem;
+  }
+}
+
+/* Desliga transições para quem tem sensibilidade a movimento. */
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .progress-fill,
+  .block-fill {
+    transition: none;
+  }
+}
+
+/* Na impressão, oculta a navegação, as mensagens de estado e o rodapé. */
+@media print {
+  .topbar,
+  .notice,
+  .app-footer {
+    display: none;
+  }
+}
